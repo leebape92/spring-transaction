@@ -23,17 +23,22 @@ public class UserService {
     public List<UserDTO> findUserList() {
         List<UserEntity> findUserAll = userRepository.findAll();
         
+        // isEmpty() 비어있으면 true 반환
+        // 사용자가 비어있으면 에러코드 등록
+        if(!findUserAll.isEmpty()) {
+        	throw new BizException("TEST0001");
+        }
         // 강제로 비지니스 이셉션 발생
-	    if (true) {
-	    	// ⚠️ 직접 BizException 던지기
-	    	throw new BizException("TEST0001");
-	    }
+//	    if (true) {
+//	    	// ⚠️ 직접 BizException 던지기
+//	    	throw new BizException("TEST0001");
+//	    }
 	    
 	    // 읽기전용 메서드에서 저장 로직 실행하면 이셉션 오류 발생
-//	    UserEntity user = new UserEntity();
-//	    user.setUsername("testUser3");
-//	    user.setPassword("1234");
-//		userRepository.save(user); // ⚠️ 주석 처리 가능
+	    UserEntity user = new UserEntity();
+	    user.setUsername("testUser3");
+	    user.setPassword("1234");
+		userRepository.save(user); // ⚠️ 주석 처리 가능
         
 	    List<UserDTO> findUserList = findUserAll.stream()
 	            .map(UserDTO::fromUserEntity) // Entity → DTO 변환
