@@ -1,0 +1,527 @@
+{
+  "info": {
+    "name": "spring-transaction",
+    "description": "트랜잭션/메시지 실습 확인용.\n서버 실행(local 프로파일) 후 폴더 순서대로 실행: 01 메시지 → 02 트랜잭션 → 99 정리.\n각 요청의 Tests 탭에 기대 결과(HTTP 상태, code)가 들어 있어 Runner 로 한 번에 돌릴 수 있음.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:8080"
+    }
+  ],
+  "item": [
+    {
+      "name": "01 메시지",
+      "item": [
+        {
+          "name": "1. 메시지 등록 (C)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/message/saveMessage",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "message",
+                "saveMessage"
+              ]
+            },
+            "description": "신규 메시지 등록. 이후 유저 조회 BizException(TEST0001) 응답 문구로 사용됨.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"messageCode\": \"TEST0001\",\n  \"messageText\": \"등록된 유저가 없습니다.\",\n  \"messageDes\": \"유저 조회 0건\",\n  \"useYn\": \"Y\",\n  \"status\": \"C\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"code = SUCCESS\", () => pm.expect(pm.response.json().code).to.eql(\"SUCCESS\"));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "2. 메시지 중복 등록 → 400 CODE0002",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/message/saveMessage",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "message",
+                "saveMessage"
+              ]
+            },
+            "description": "같은 코드로 다시 등록하면 BizException(CODE0002) → GlobalExceptionHandler 400.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"messageCode\": \"TEST0001\",\n  \"messageText\": \"중복\",\n  \"useYn\": \"Y\",\n  \"status\": \"C\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 400\", () => pm.response.to.have.status(400));",
+                  "pm.test(\"code = CODE0002\", () => pm.expect(pm.response.json().code).to.eql(\"CODE0002\"));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "3. 메시지 수정 (U)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/message/saveMessage",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "message",
+                "saveMessage"
+              ]
+            },
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"messageCode\": \"TEST0001\",\n  \"messageText\": \"등록된 유저가 없습니다.\",\n  \"messageDes\": \"수정됨\",\n  \"useYn\": \"Y\",\n  \"status\": \"U\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"code = SUCCESS\", () => pm.expect(pm.response.json().code).to.eql(\"SUCCESS\"));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "4. 없는 코드 수정 → 400 CODE0004",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/message/saveMessage",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "message",
+                "saveMessage"
+              ]
+            },
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"messageCode\": \"NONE0001\",\n  \"messageText\": \"x\",\n  \"useYn\": \"Y\",\n  \"status\": \"U\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 400\", () => pm.response.to.have.status(400));",
+                  "pm.test(\"code = CODE0004\", () => pm.expect(pm.response.json().code).to.eql(\"CODE0004\"));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "5. 메시지 목록 조회",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/message/findMessageList?messageCode=&messageText=&useYn=",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "message",
+                "findMessageList"
+              ],
+              "query": [
+                {
+                  "key": "messageCode",
+                  "value": ""
+                },
+                {
+                  "key": "messageText",
+                  "value": ""
+                },
+                {
+                  "key": "useYn",
+                  "value": ""
+                }
+              ]
+            },
+            "description": "빈 값은 CommonUtils.emptyToNull 로 null 처리 → 전체 조회."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"code = SUCCESS\", () => pm.expect(pm.response.json().code).to.eql(\"SUCCESS\"));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "6. 메시지 코드 중복 체크",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/message/findMessageCodeDupCheck?messageCode=TEST0001",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "message",
+                "findMessageCodeDupCheck"
+              ],
+              "query": [
+                {
+                  "key": "messageCode",
+                  "value": "TEST0001"
+                }
+              ]
+            },
+            "description": ""
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"code = SUCCESS\", () => pm.expect(pm.response.json().code).to.eql(\"SUCCESS\"));",
+                  "pm.test(\"data = true\", () => pm.expect(pm.response.json().data).to.eql(true));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "7. 프론트 메시지 조회",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/message/getMessageText?messageCodes=TEST0001,NONE0001",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "message",
+                "getMessageText"
+              ],
+              "query": [
+                {
+                  "key": "messageCodes",
+                  "value": "TEST0001,NONE0001"
+                }
+              ]
+            },
+            "description": "있는 코드만 Map 으로 반환 (ApiResponse 로 감싸지 않음)."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"TEST0001 포함\", () => pm.expect(pm.response.json()).to.have.property(\"TEST0001\"));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "02 트랜잭션 (user)",
+      "item": [
+        {
+          "name": "1. 유저 조회 (0건) → 400 TEST0001",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/user/findUser",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "user",
+                "findUser"
+              ]
+            },
+            "description": "tb_user 가 비어 있을 때 실행. find* → readOnly 트랜잭션, 0건이면 BizException(TEST0001).\nmessage 문구는 tb_message 에서 조회됨 (메시지 폴더 1번 먼저 실행).",
+            "body": {
+              "mode": "raw",
+              "raw": "{}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 400\", () => pm.response.to.have.status(400));",
+                  "pm.test(\"code = TEST0001\", () => pm.expect(pm.response.json().code).to.eql(\"TEST0001\"));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "2. 유저 저장 → 200 (save* 쓰기 트랜잭션 커밋)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/user/saveUser",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "user",
+                "saveUser"
+              ]
+            },
+            "description": "save* → readOnly=false 트랜잭션. 커밋되어 DB 에 저장됨.\n같은 username 으로 다시 호출하면 unique 제약 위반 → 500.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"username\": \"tester\",\n  \"password\": \"1234\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "3. 유저 조회 → 200",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/user/findUser",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "user",
+                "findUser"
+              ]
+            },
+            "description": "2번 이후 실행하면 저장한 유저가 조회됨.",
+            "body": {
+              "mode": "raw",
+              "raw": "{}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "4. ★ readOnly 트랜잭션에서 INSERT → 500",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/user/findUserList",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "user",
+                "findUserList"
+              ]
+            },
+            "description": "핵심 실습.\nfindUserList() 는 find* → readOnly 트랜잭션인데 내부에서 userRepository.save() 호출.\nMySQL 이 read-only 커넥션의 INSERT 를 거부 → 예외 → 롤백 → GlobalExceptionHandler 500 INTERNAL_ERROR.\n확인: 실행 후 'tb_user' 에 testUser3 가 없어야 함 (3번 다시 호출해서 확인)."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 500\", () => pm.response.to.have.status(500));",
+                  "pm.test(\"code = INTERNAL_ERROR\", () => pm.expect(pm.response.json().code).to.eql(\"INTERNAL_ERROR\"));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "99 정리",
+      "item": [
+        {
+          "name": "메시지 삭제 (소프트 삭제 useYn=N)",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/message/deleteMessages",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "message",
+                "deleteMessages"
+              ]
+            },
+            "description": "실제 삭제가 아니라 useYn='N' 으로 변경.",
+            "body": {
+              "mode": "raw",
+              "raw": "[\n  {\n    \"messageCode\": \"TEST0001\"\n  }\n]",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"code = SUCCESS\", () => pm.expect(pm.response.json().code).to.eql(\"SUCCESS\"));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
