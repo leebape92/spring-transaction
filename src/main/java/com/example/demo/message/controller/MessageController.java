@@ -32,56 +32,57 @@ public class MessageController {
      * @return List<MessageDTO>
      */
 	@GetMapping("/findMessageList")
-    public ResponseEntity<ApiResponse<List<MessageDTO>>> findMessageList(@ModelAttribute  MessageDTO messageDTO) {
-		List<MessageDTO> messageList = messageService.findMessageList(messageDTO);
-		return ResponseEntity.ok(ApiResponse.success(messageList));
+	public ResponseEntity<ApiResponse<List<MessageDTO>>> findMessageList(@ModelAttribute MessageDTO messageDTO) {
+	    List<MessageDTO> messageList = messageService.findMessageList(messageDTO);
+	    ApiResponse<List<MessageDTO>> apiResponse = ApiResponse.success(messageList,"CODE0009");
+	    ResponseEntity<ApiResponse<List<MessageDTO>>> response = ResponseEntity.ok(apiResponse);
+	    return response;
 	}
 
-    /**
-     * 메시지 저장
-     * @param MessageDTO
-     * @return MessageDTO
-     */
+	/**
+	 * 메시지 저장
+	 */
 	@PostMapping("/saveMessage")
 	public ResponseEntity<ApiResponse<MessageDTO>> saveMessage(@RequestBody MessageDTO messageDTO) {
-		MessageDTO saved = messageService.saveMessage(messageDTO);
-		return ResponseEntity.ok(ApiResponse.success(saved));
+	    MessageDTO saved = messageService.saveMessage(messageDTO);
+	    ApiResponse<MessageDTO> apiResponse = ApiResponse.success(saved, "CODE0005");   // 정상적으로 저장 하였습니다.
+	    ResponseEntity<ApiResponse<MessageDTO>> response = ResponseEntity.ok(apiResponse);
+	    return response;
 	}
-	
-    /**
-     * 메시지 삭제
-     * @param MessageDTO
-     * @return List<MessageDTO>
-     */
+
+	/**
+	 * 메시지 삭제
+	 */
 	@DeleteMapping("/deleteMessages")
 	public ResponseEntity<ApiResponse<Void>> deleteMessages(@RequestBody List<MessageDTO> messageDTOList) {
 	    messageService.deleteMessages(messageDTOList);
-	    return ResponseEntity.ok(ApiResponse.success(null));
+	    ApiResponse<Void> apiResponse = ApiResponse.success(null, "CODE0007");          // 정상적으로 삭제 하였습니다.
+	    ResponseEntity<ApiResponse<Void>> response = ResponseEntity.ok(apiResponse);
+	    return response;
 	}
-	
-    /**
-     * 메시지 중복 체크
-     * @param messageCode 
-     * @return Boolean
-     * 
-     * @RequestParam은 1개의 HTTP 요청 파라미터를 받기 위해서 사용된다.
-     * 
-     */
+
+	/**
+	 * 메시지 중복 체크
+	 * 중복 여부는 오류가 아니라 "결과" 이므로 성공 응답 + 결과에 맞는 메시지 코드
+	 */
 	@GetMapping("/findMessageCodeDupCheck")
-    public ResponseEntity<ApiResponse<Boolean>> findMessageCodeDupCheck(@RequestParam("messageCode") String messageCode) {
+	public ResponseEntity<ApiResponse<Boolean>> findMessageCodeDupCheck(@RequestParam("messageCode") String messageCode) {
 	    boolean messageDupChk = messageService.findMessageCodeDupCheck(messageCode);
-		return ResponseEntity.ok(ApiResponse.success(messageDupChk));
+	    String resultMessageCode = messageDupChk ? "CODE0002" : "CODE0003";            // 중복 / 사용 가능
+	    ApiResponse<Boolean> apiResponse = ApiResponse.success(messageDupChk, resultMessageCode);
+	    ResponseEntity<ApiResponse<Boolean>> response = ResponseEntity.ok(apiResponse);
+	    return response;
 	}
-	
-    /**
-     * 프론트 메시지 조회
-     * @param Map<String, String>
-     * @return Map<String, String>
-     */
+
+	/**
+	 * 프론트 메시지 조회 (데이터만 전달, alert 없음)
+	 */
 	@GetMapping("/getMessageText")
-    public ResponseEntity<Map<String, String>> getMessageText(@RequestParam("messageCodes") List<String> messageCodes) {
+	public ResponseEntity<ApiResponse<Map<String, String>>> getMessageText(@RequestParam("messageCodes") List<String> messageCodes) {
 	    Map<String, String> messagesText = messageService.getMessageText(messageCodes);
-	    return ResponseEntity.ok(messagesText);
+	    ApiResponse<Map<String, String>> apiResponse = ApiResponse.success(messagesText);   // 코드 없음 → alert 없음
+	    ResponseEntity<ApiResponse<Map<String, String>>> response = ResponseEntity.ok(apiResponse);
+	    return response;
 	}
 
 

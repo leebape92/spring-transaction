@@ -39,10 +39,36 @@ public class UserController {
 //	}
     
 	// try catch 사용하지 않는 이유
+//	@PostMapping("/findUserList")
+//	public ResponseEntity<List<UserDTO>> findUserList() {
+//	    List<UserDTO> findUserList = userService.findUserList();
+//	    ResponseEntity<List<UserDTO>> apiResponse = ResponseEntity.ok(findUserList);
+//	    ResponseEntity<ResponseEntity<List<UserDTO>>> response = ResponseEntity.ok(apiResponse);
+//	    return response;
+//	}
+	
 	@PostMapping("/findUserList")
-	public ResponseEntity<List<UserDTO>> findUserList() {
-	    List<UserDTO> findUserList = userService.findUserList();
-	    ResponseEntity<List<UserDTO>> response = ResponseEntity.ok(findUserList);
+	public ResponseEntity<ApiResponse<List<UserDTO>>> findUserList() {
+	    List<UserDTO> findUserList = userService.findUserList();   // 실패하면 여기서 예외가 밖으로 나감
+	    ApiResponse<List<UserDTO>> apiResponse = ApiResponse.success(findUserList,"CODE0009");
+	    ResponseEntity<ApiResponse<List<UserDTO>>> response = ResponseEntity.ok(apiResponse);
+	    System.out.println("response:::" + response);
+	    return response;
+	}
+	
+	@PostMapping("/findUserList400")
+	public ResponseEntity<ApiResponse<List<UserDTO>>> findUserList400() {
+	    List<UserDTO> findUserList400 = userService.findUserList400();   // 실패하면 여기서 예외가 밖으로 나감
+	    ApiResponse<List<UserDTO>> apiResponse = ApiResponse.success(findUserList400,"CODE0009");
+	    ResponseEntity<ApiResponse<List<UserDTO>>> response = ResponseEntity.ok(apiResponse);
+	    return response;
+	}
+	
+	@PostMapping("/findUserList500")
+	public ResponseEntity<ApiResponse<List<UserDTO>>> findUserList500() {
+	    List<UserDTO> findUserList500 = userService.findUserList500();   // 실패하면 여기서 예외가 밖으로 나감
+	    ApiResponse<List<UserDTO>> apiResponse = ApiResponse.success(findUserList500,"CODE0009");
+	    ResponseEntity<ApiResponse<List<UserDTO>>> response = ResponseEntity.ok(apiResponse);
 	    return response;
 	}
 	

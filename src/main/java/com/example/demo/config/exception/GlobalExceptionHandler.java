@@ -49,6 +49,8 @@ import lombok.RequiredArgsConstructor;
 //예외 객체(BizException)를 받아 JSON Map으로 변환합니다.
 //ResponseEntity.badRequest()를 반환하면, HTTP 응답코드 400 + JSON 바디가 클라이언트에 전달됩니다.
 
+// GlobalExceptionHandler : 예외가 났을 때 응답을 만든다 (실패)
+
 @RestControllerAdvice
 @RequiredArgsConstructor
 public class GlobalExceptionHandler {
@@ -61,63 +63,28 @@ public class GlobalExceptionHandler {
 	//HttpStatus.BAD_REQUEST, HttpStatus.INTERNAL_SERVER_ERROR 사용
 	//log.error(ex) : 추가이유 NullPointerException 같은 에러가 발생하면 @ExceptionHandler(Exception.class) 안으로 들어오지만
 	//에러로그 메세지가 보이지 않아서 개발중에는 보이도록 처리
-//    @ExceptionHandler(BizException.class)
-//    public ResponseEntity<ErrorResponse> handleBizException(HttpServletRequest req, BizException ex) {
-//    	log.error("Unexpected error occurred at URI: {}", req.getRequestURI(), ex);
-//    	
-//        String errorCode = ex.getErrorCode();
-//        System.out.println("errorCode:::" + errorCode);
-//        
-//        // ✅ MessageDTO 자체를 요청으로 재사용
-////        MessageDTO messageDTO = new MessageDTO();
-////        messageDTO.setMessageCode(errorCode);
-//
-////        MessageDTO errorMessage = messageService.findMessage(messageDTO);   
-////    	System.out.println("errorMessage ::: " + errorMessage);
-//        
-//        String errorMessage = messageService.findErrorMessageText(errorCode);
-//        
-//    	ErrorResponse errorResponse = new ErrorResponse();
-//    	errorResponse.setErrorCode(errorCode);
-//    	errorResponse.setMessage(errorMessage);
-//    	
-//        
-//        //클라이언트 오류 400 에러
-//        return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(errorResponse);
-//    }
 	
+	// BizException 예외 처리
     @ExceptionHandler(BizException.class)
     public ResponseEntity<ApiResponse<String>> handleBizException(HttpServletRequest req, BizException ex) {
     	log.error("400 Unexpected error occurred at URI: {}", req.getRequestURI(), ex);
     	
         String errorCode = ex.getErrorCode();
-        System.out.println("errorCode:::" + errorCode);
+        log.error("errorCode: {}", errorCode);
         
         String errorMessage = messageService.findErrorMessageText(errorCode);
         ApiResponse<String> apiResponse = ApiResponse.fail(errorCode, errorMessage);
-        System.out.println("apiResponse ::: " + apiResponse);
-        
-//    	ErrorResponse errorResponse = new ErrorResponse();
-//    	errorResponse.setErrorCode(c);
-//    	errorResponse.setMessage(errorMessage);
-    	
+        log.error("apiResponse: {}", apiResponse);
         
         //클라이언트 오류 400 에러
         return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(apiResponse);
     }
     
-    @ExceptionHandler(NoResourceFoundException.class)
-    public ResponseEntity<Void> handleNoResource(NoResourceFoundException ex) {
-        return ResponseEntity.notFound().build(); // 에러 로그 없이 404
-    }
-    
+    // BizException가 아닌 예외 처리
     @ExceptionHandler(Exception.class)
     public ResponseEntity<ApiResponse<String>> handleException(HttpServletRequest req, Exception ex) {
     	log.error("500 Unexpected error occurred at URI: {}", req.getRequestURI());
     	log.error("500 Unexpected error occurred at Exception : {}", ex);
-//        ErrorResponse errorResponse = new ErrorResponse();
-//        errorResponse.setErrorCode("INTERNAL_ERROR");
-//        errorResponse.setMessage("예상치 못한 오류가 발생했습니다. 관리자에게 문의하세요.");
         ApiResponse<String> apiResponse = ApiResponse.fail("INTERNAL_ERROR", "예상치 못한 오류가 발생했습니다. 관리자에게 문의하세요.");
 
         //서버 오류 500 에러

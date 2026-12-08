@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <title>메시지 관리</title>
   <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
-  <script src="/js/common.js"></script> <!-- ajaxPost 함수 정의되어 있어야 함 -->
+  <script src="/js/common.js" charset="UTF-8"></script> <!-- ajaxRequest 공통 함수 -->
 </head>
 <body>
 
@@ -15,7 +15,7 @@
 	    color: #666;
 	    cursor: not-allowed;
 	}
-	
+
 	/* readonly인데 focus 갔을 때도 동일하게 */
 	input[readonly]:focus {
 	    outline: none;
@@ -28,7 +28,7 @@
 <h3>메시지 조회</h3>
 <label>메시지 코드: <input type="text" id="searchMessageCode"></label>
 <label>메시지 내용: <input type="text" id="searchMessageText"></label>
-<label>사용여부: 
+<label>사용여부:
     <select id="searchUseYn">
         <option value="">전체</option>
         <option value="Y" selected>사용</option>
@@ -41,14 +41,14 @@
 
 <h3>메시지 상세</h3>
 <form id="messageForm">
-	
+
 	<!-- 상태값 신규/수정 -->
 	<input type="hidden" id="status" name="status" value="C">
-	
+
 	<label>메시지 코드: <input type="text" id="messageCode" name="messageCode" required></label><button type="button" id="btnMessageCodeDupCheck">중복확인</button><br><br>
 	<label>메시지 내용: <input type="text" id="messageText" name="messageText" required></label><br><br>
 	<label>메시지 설명: <input type="text" id="messageDes"  name="messageDes" required></label><br><br>
-	<label>사용 여부: 
+	<label>사용 여부:
 	    <select id="useYn" name="useYn" required>
 	      <option value="Y" selected>사용</option>
 	      <option value="N">미사용</option>
@@ -64,115 +64,112 @@
 
 <script>
 
-	let messageCodeCheck = null; // null = 체크 안 함, true = 중복, false = 사용 가능
+	let messageCodeCheck = null;       // null = 체크 안 함, true = 중복, false = 사용 가능
 	let isExistingMessageCode = false; // 기존 데이터인지 여부
-	
+
+	// 서버 요청 "전" 입력 체크에 쓰는 메시지만 미리 조회
+	// (저장/삭제/중복체크 결과 문구는 서버가 응답 message 로 보내줌)
 	const COMMON_MESSAGES_CODE = [
-		"CODE0001",
-	    "CODE0002",
-	    "CODE0003",
-	    "CODE0005",
-		"CODE0007"
+		"CODE0001"   // 삭제할 메시지를 선택하세요.
 	];
 
 	$(document).ready(async function() {
-		
+
 	    await getMessageTexts(COMMON_MESSAGES_CODE);
-		
+
 		// 조회
 		$("#btnMessageSearch").on("click", btnMessageSearch);
-		
+
 		// 저장
 		$("#btnMessageSave").on("click", btnMessageSave);
-		
+
 		// 삭제
 		$("#btnDeleteMessages").on("click", btnDeleteMessages);
-		
+
 		// 신규
 		$("#btnCreateMessages").on("click", btnCreateMessages);
-		
+
 		// 코드 중복 체크
 		$("#btnMessageCodeDupCheck").on("click", btnMessageCodeDupCheck);
-		
+
 		// 행클릭
 		$("#messageResult").on("click", ".messageRow", messageRowClick);
-		
+
 		// 입력값 변경 초기화
 		$("#messageCode").on("input", function() {
 		    messageCodeCheck = null; // 입력 변경 시 체크 초기화
 		});
-		
-		
 	});
-	
-	// 조회 함수
-	function btnMessageSearch() {
+
+	// 조회
+	// silent : 저장/삭제 후 새로고침처럼 조회 성공 alert 가 필요 없을 때 true
+	//          (버튼 클릭 시에는 jQuery 가 이벤트 객체를 넘기므로 === true 로 비교)
+	async function btnMessageSearch(silent) {
 	    const searchDatas = {
 	        messageCode: $("#searchMessageCode").val(),
 	        messageText: $("#searchMessageText").val(),
 	        useYn: $("#searchUseYn").val()
 	    };
 
-	    ajaxRequest("/message/findMessageList", { method:"GET", data:searchDatas })
-	        .then(response => {
-	        	
-	        	const messages = response.data;
-	        	
-	        	let html = "";
-	        	html += "<h3>메시지 목록</h3>";
-	        	html += "<table border='1' style='width:100%; border-collapse:collapse;'>";
-	        	html += "<thead>";
-	        	html += "  <tr>";
-	        	html += "    <th>선택</th>";
-	        	html += "    <th>메세지코드</th>";
-	        	html += "    <th>메세지명</th>";
-	        	html += "    <th>메시지설명</th>";
-	        	html += "    <th>사용여부</th>";
-	        	html += "  </tr>";
-	        	html += "</thead>";
-	        	html += "<tbody>";
+	    try {
+	    	const result = await ajaxRequest("/message/findMessageList", { method: "GET", data: searchDatas });
+	    	const messages = result.data;
 
+	    	let html = "";
+	    	html += "<h3>메시지 목록</h3>";
+	    	html += "<table border='1' style='width:100%; border-collapse:collapse;'>";
+	    	html += "<thead>";
+	    	html += "  <tr>";
+	    	html += "    <th>선택</th>";
+	    	html += "    <th>메세지코드</th>";
+	    	html += "    <th>메세지명</th>";
+	    	html += "    <th>메시지설명</th>";
+	    	html += "    <th>사용여부</th>";
+	    	html += "  </tr>";
+	    	html += "</thead>";
+	    	html += "<tbody>";
 
-	        	// html data를 카밀케이스로 사용하기 위해서는 - 사용해야함
-	        	messages.forEach(function(messagesData) {
-	        	 html += `
-	        	      <tr class="messageRow" 
-	        	          data-message-code="${messagesData.messageCode}" 
-	        	          data-message-text="${messagesData.messageText}" 
-	        	          data-message-des="${messagesData.messageDes}" 
-	        	          data-use-yn="${messagesData.useYn}">
-	        	          <td style="text-align:center;">
-	        	              <input type="checkbox" name="selectedMessages" value="${messagesData.messageCode}">
-	        	          </td>
-	        	          <td>${messagesData.messageCode}</td>
-	        	          <td>${messagesData.messageText || ""}</td>
-	        	          <td>${messagesData.messageDes || ""}</td>
-	        	          <td>${messagesData.useYn === "Y" ? "사용" : "미사용"}</td>
-	        	      </tr>
-	        	 `;
-	        	});
+	    	// html data를 카밀케이스로 사용하기 위해서는 - 사용해야함
+	    	messages.forEach(function(messagesData) {
+	    		html += `
+	    		      <tr class="messageRow"
+	    		          data-message-code="${messagesData.messageCode}"
+	    		          data-message-text="${messagesData.messageText}"
+	    		          data-message-des="${messagesData.messageDes}"
+	    		          data-use-yn="${messagesData.useYn}">
+	    		          <td style="text-align:center;">
+	    		              <input type="checkbox" name="selectedMessages" value="${messagesData.messageCode}">
+	    		          </td>
+	    		          <td>${messagesData.messageCode}</td>
+	    		          <td>${messagesData.messageText || ""}</td>
+	    		          <td>${messagesData.messageDes || ""}</td>
+	    		          <td>${messagesData.useYn === "Y" ? "사용" : "미사용"}</td>
+	    		      </tr>
+	    		`;
+	    	});
 
-	        	html += "</tbody>";
-	        	html += "</table>";
+	    	html += "</tbody>";
+	    	html += "</table>";
 
-	        	$("#messageResult").html(html);
-	        	
-	        	$("#btnMessageCodeDupCheck").hide();
-	    		messageCodeCheck = null; // null = 체크 안 함, true = 중복, false = 사용 가능
-	    		isExistingMessageCode = false; // 기존 데이터인지 여부
-	    		$("#messageForm")[0].reset(); //폼리셋
-	    		$("#messageCode").prop("readonly", true);
-	    		$("#messageText").prop("readonly", true);
-	    		$("#messageDes").prop("readonly", true);
-	        })
-	        .catch(err => {
-	            console.error(err);
-	        });
+	    	$("#messageResult").html(html);
+
+	    	$("#btnMessageCodeDupCheck").hide();
+			messageCodeCheck = null;
+			isExistingMessageCode = false;
+			$("#messageForm")[0].reset(); //폼리셋
+			$("#messageCode").prop("readonly", true);
+			$("#messageText").prop("readonly", true);
+			$("#messageDes").prop("readonly", true);
+
+	    } catch (err) {
+	    	// 실패 문구는 ajaxRequest 에서 이미 alert
+	        console.error(err);
+	    }
 	}
-	
-	// 저장 함수
-	function btnMessageSave() {
-		
+
+	// 저장 (status : C 신규 / U 수정)
+	async function btnMessageSave() {
+
 		const saveData = {
 			messageCode : $("#messageCode").val(),
 		    messageText : $("#messageText").val(),
@@ -181,11 +178,12 @@
 		    useYn : $("#useYn").val()
 		};
 
+		// 서버 요청 전 입력 체크
 	    if (!saveData.messageCode) {
 	        alert("메시지 코드를 입력해주세요.");
 	        return;
 	    }
-	    
+
 	    if (!saveData.messageText) {
 	        alert("메시지 내용를 입력해주세요.");
 	        return;
@@ -204,113 +202,100 @@
 	        }
 	    }
 
-		ajaxRequest("/message/saveMessage", { method:"POST", data:saveData })
-			.then(response => {
-				alert(COMMON_MESSAGES["CODE0005"]);
-				$("#messageForm")[0].reset(); //폼리셋
-				btnMessageSearch();
-			})
-		    .catch(err => {
-		    	console.error(err);
-		    });
-		
+		try {
+			// 성공 문구(CODE0005)는 서버 메시지로 자동 alert
+			await ajaxRequest("/message/saveMessage", { method: "POST", data: saveData });
+			$("#messageForm")[0].reset(); //폼리셋
+			await btnMessageSearch(true);  // 목록 새로고침 (조회 alert 생략)
+		} catch (err) {
+			console.error(err);
+		}
 	}
-	
-	// 삭제 함수
-	function btnDeleteMessages() {
-		debugger;
+
+	// 삭제
+	async function btnDeleteMessages() {
 		const $checkedBoxes = $("input[name='selectedMessages']:checked");
-		
+
+		// 서버 요청 전 입력 체크 → 미리 받아둔 메시지 사용
 		if ($checkedBoxes.length === 0) {
-		    alert(COMMON_MESSAGES["CODE0001"]);
+		    alert(getMsg("CODE0001", "삭제할 메시지를 선택하세요."));
 		    return;
 		}
 
-		// 3. 서버 DTO 구조에 맞게 데이터 가공
+		// 서버 DTO 구조에 맞게 데이터 가공
 	    const deleteDatas = $checkedBoxes.map(function() {
 	        return { messageCode: this.value };
 	    }).get(); // .get() 제이쿼리 객체를 진짜 배열로 변경
- 		
-		debugger;		
-		ajaxRequest("/message/deleteMessages", { method:"DELETE", data:deleteDatas })
-		.then(response => {
-			alert(COMMON_MESSAGES["CODE0007"]);
-			btnMessageSearch();
-		})
-	    .catch(err => {
-	    	console.error(err);
-	    });
-		
-	};
-	
+
+		try {
+			// 성공 문구(CODE0007)는 서버 메시지로 자동 alert
+			await ajaxRequest("/message/deleteMessages", { method: "DELETE", data: deleteDatas });
+			await btnMessageSearch(true);  // 목록 새로고침 (조회 alert 생략)
+		} catch (err) {
+			console.error(err);
+		}
+	}
+
 	// 행 클릭
 	function messageRowClick() {
-		
+
 		const $messageRow = $(this);
-		
+
 		$("#btnMessageCodeDupCheck").hide();
 		$("#messageForm")[0].reset();
 		$("#status").val("U");
 		$("#messageCode").prop("readonly", true);
 		$("#messageText").prop("readonly", false);
 		$("#messageDes").prop("readonly", false);
-		
+
 	    const messageCode = $messageRow.data("messageCode");
 	    const messageText = $messageRow.data("messageText");
 	    const messageDes  = $messageRow.data("messageDes");
 	    const useYn       = $messageRow.data("useYn");
-	    
+
 	    // 인풋필드 초기화함수 생성필요
 	    $("#messageCode").val(messageCode); //readonly 처리
 	    $("#messageText").val(messageText);
 	    $("#messageDes").val(messageDes);
 	    $("#useYn").val(useYn);
-	    
+
 	    // 기존 메시지이므로 저장 시 중복 체크 스킵
 	    isExistingMessageCode = true;
 
 	    // 상태 초기화
 	    messageCodeCheck = false; // false로 설정하면 저장 허용
-	    
 	}
-	
-	// 신규 버튼 함수
+
+	// 신규 버튼
 	function btnCreateMessages() {
-		
+
 		$("#btnMessageCodeDupCheck").show();
-		messageCodeCheck = null; // null = 체크 안 함, true = 중복, false = 사용 가능
-		isExistingMessageCode = false; // 기존 데이터인지 여부
+		messageCodeCheck = null;
+		isExistingMessageCode = false;
 		$("#messageForm")[0].reset();
 	    $("#status").val("C");
 	    $("#messageCode").prop("readonly", false);
 	    $("#messageText").prop("readonly", false);
 	    $("#messageDes").prop("readonly", false);
 	}
-	
-	// 메시지 코드 중복 체크 -> 요청데이터 일관성있게 변경하기
-	function btnMessageCodeDupCheck() {
-		
+
+	// 메시지 코드 중복 체크
+	// 결과 문구(중복 CODE0002 / 사용 가능 CODE0003)는 서버가 결과에 맞게 보내줌 → 화면은 결과값만 저장
+	async function btnMessageCodeDupCheck() {
+
 		const messageCode = $("#messageCode").val().trim();
-		
+
 	    if (!messageCode) {
 	        alert("메시지 코드를 입력해주세요.");
 	        return;
 	    }
 
-		ajaxRequest("/message/findMessageCodeDupCheck", { method:"GET", data: {messageCode} })
-			.then(response => {
-				
-				messageCodeCheck = response.data; // true / false
-				
-		        if (messageCodeCheck) {
-		        	alert(COMMON_MESSAGES["CODE0002"])
-		        } else {
-		        	alert(COMMON_MESSAGES["CODE0003"])
-		        }
-			})
-		    .catch(err => {
-		    	console.error(err)
-		    });
+		try {
+			const result = await ajaxRequest("/message/findMessageCodeDupCheck", { method: "GET", data: { messageCode: messageCode } });
+			messageCodeCheck = result.data; // true = 중복, false = 사용 가능
+		} catch (err) {
+			console.error(err);
+		}
 	}
 
 </script>
