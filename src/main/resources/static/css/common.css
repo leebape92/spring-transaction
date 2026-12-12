@@ -1,25 +1,353 @@
+/* =====================================================================
+   공통 스타일
+   - 모든 화면은 header(fragments/header.html) + main.container + section.card 구조
+   ===================================================================== */
+
+:root {
+    --color-bg: #f5f6f8;
+    --color-surface: #ffffff;
+    --color-border: #dde1e6;
+    --color-text: #1f2328;
+    --color-text-sub: #6b7280;
+    --color-primary: #2f6fed;
+    --color-primary-dark: #2559c4;
+    --color-danger: #d64545;
+    --color-danger-dark: #b83636;
+    --color-header: #1f2937;
+    --color-row-hover: #f3f6fd;
+    --color-readonly: #f2f2f2;
+    --radius: 6px;
+}
+
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    background-color: var(--color-bg);
+    color: var(--color-text);
+    font-family: system-ui, -apple-system, "Malgun Gothic", "맑은 고딕", sans-serif;
+    font-size: 14px;
+    line-height: 1.5;
+}
+
+/* ===== 헤더 / 메뉴 ===== */
+.app-header {
+    background-color: var(--color-header);
+}
+
+.app-header__inner {
+    max-width: 1080px;
+    margin: 0 auto;
+    padding: 0 24px;
+    height: 56px;
+    display: flex;
+    align-items: center;
+    gap: 32px;
+}
+
+.app-logo {
+    color: #ffffff;
+    font-size: 16px;
+    font-weight: 700;
+    text-decoration: none;
+}
+
+.app-nav {
+    display: flex;
+    gap: 4px;
+}
+
+.app-nav a {
+    color: #c9cfd8;
+    text-decoration: none;
+    padding: 8px 14px;
+    border-radius: var(--radius);
+}
+
+.app-nav a:hover {
+    color: #ffffff;
+    background-color: rgba(255, 255, 255, 0.08);
+}
+
+.app-nav a.active {
+    color: #ffffff;
+    background-color: var(--color-primary);
+}
+
+/* ===== 본문 ===== */
+.container {
+    max-width: 1080px;
+    margin: 0 auto;
+    padding: 24px;
+}
+
+.page-title {
+    margin: 0 0 20px;
+    font-size: 22px;
+}
+
+/* ===== 카드 (화면 영역 단위) ===== */
+.card {
+    background-color: var(--color-surface);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius);
+    padding: 20px;
+    margin-bottom: 20px;
+}
+
+.card__header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 16px;
+}
+
+.card__title {
+    margin: 0;
+    font-size: 16px;
+}
+
+.card__actions {
+    display: flex;
+    gap: 8px;
+}
+
+/* ===== 폼 ===== */
+.form-row {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 12px;
+}
+
+.form-row label {
+    width: 110px;
+    flex-shrink: 0;
+    color: var(--color-text-sub);
+}
+
+.form-row--actions {
+    justify-content: flex-end;
+    margin-top: 20px;
+    margin-bottom: 0;
+}
+
+/* 조회 조건 : 한 줄 배치 */
+.search-bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 16px;
+}
+
+.search-bar label {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    color: var(--color-text-sub);
+}
+
+input[type="text"],
+input[type="password"],
+select {
+    height: 34px;
+    padding: 0 10px;
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius);
+    font-size: 14px;
+    color: var(--color-text);
+    background-color: #ffffff;
+}
+
+.form-row input[type="text"],
+.form-row input[type="password"] {
+    width: 280px;
+}
+
+input:focus,
+select:focus {
+    outline: none;
+    border-color: var(--color-primary);
+    box-shadow: 0 0 0 3px rgba(47, 111, 237, 0.15);
+}
+
 /* readonly input */
 input[readonly] {
-    background-color: #f2f2f2;
+    background-color: var(--color-readonly);
     color: #666;
     cursor: not-allowed;
 }
 
 /* readonly 상태에서 focus */
 input[readonly]:focus {
-    outline: none;
+    border-color: var(--color-border);
     box-shadow: none;
 }
 
+/* ===== 버튼 ===== */
+.btn {
+    height: 34px;
+    padding: 0 14px;
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius);
+    background-color: #ffffff;
+    color: var(--color-text);
+    font-size: 14px;
+    cursor: pointer;
+}
+
+.btn:hover {
+    background-color: #f3f4f6;
+}
+
+.btn-primary {
+    border-color: var(--color-primary);
+    background-color: var(--color-primary);
+    color: #ffffff;
+}
+
+.btn-primary:hover {
+    background-color: var(--color-primary-dark);
+}
+
+.btn-danger {
+    border-color: var(--color-danger);
+    background-color: #ffffff;
+    color: var(--color-danger);
+}
+
+.btn-danger:hover {
+    background-color: var(--color-danger);
+    color: #ffffff;
+}
+
 /* 비활성화 버튼 */
+.btn:disabled,
 button:disabled {
     background-color: #ddd;
+    border-color: #ddd;
     color: #999;
     cursor: not-allowed;
 }
 
-/* 선택된 테이블 행 (확장용) */
+/* ===== 테이블 ===== */
+.data-table {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+.data-table th,
+.data-table td {
+    padding: 10px 12px;
+    border-bottom: 1px solid var(--color-border);
+    text-align: left;
+}
+
+.data-table th {
+    background-color: #f8f9fb;
+    color: var(--color-text-sub);
+    font-weight: 600;
+    border-top: 1px solid var(--color-border);
+}
+
+.data-table .col-check {
+    width: 64px;
+    text-align: center;
+    white-space: nowrap;
+}
+
+.data-table .col-center {
+    text-align: center;
+}
+
+/* 클릭 가능한 행 */
 tr.messageRow:hover {
-    background-color: #f9f9f9;
+    background-color: var(--color-row-hover);
     cursor: pointer;
+}
+
+/* ===== 상태 문구 (조회 중, 저장 성공 등) ===== */
+.status-text {
+    margin-top: 12px;
+    color: var(--color-text-sub);
+}
+
+.status-text:empty {
+    display: none;
+}
+
+/* 데이터 없음 */
+.empty-text {
+    padding: 24px 0;
+    text-align: center;
+    color: var(--color-text-sub);
+}
+
+/* ===== 대시보드 ===== */
+.page-desc {
+    margin: -12px 0 20px;
+    color: var(--color-text-sub);
+}
+
+.dash-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 20px;
+    margin-bottom: 20px;
+}
+
+.dash-card {
+    display: flex;
+    flex-direction: column;
+    background-color: var(--color-surface);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius);
+    padding: 24px;
+    color: var(--color-text);
+    text-decoration: none;
+    transition: border-color 0.15s, box-shadow 0.15s;
+}
+
+.dash-card:hover {
+    border-color: var(--color-primary);
+    box-shadow: 0 4px 14px rgba(47, 111, 237, 0.12);
+}
+
+.dash-card__icon {
+    font-size: 28px;
+    margin-bottom: 8px;
+}
+
+.dash-card__title {
+    margin: 0 0 6px;
+    font-size: 18px;
+}
+
+.dash-card__desc {
+    margin: 0 0 12px;
+    color: var(--color-text-sub);
+}
+
+.dash-card__list {
+    margin: 0 0 16px;
+    padding-left: 18px;
+    color: var(--color-text);
+}
+
+.dash-card__list li {
+    margin-bottom: 4px;
+}
+
+.dash-card__link {
+    margin-top: auto;
+    color: var(--color-primary);
+    font-weight: 600;
+}
+
+@media (max-width: 720px) {
+    .dash-grid {
+        grid-template-columns: 1fr;
+    }
 }

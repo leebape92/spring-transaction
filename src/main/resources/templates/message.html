@@ -3,64 +3,96 @@
 <head>
   <meta charset="UTF-8" />
   <title>메시지 관리</title>
+  <link rel="stylesheet" href="/css/common.css" />
   <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
   <script src="/js/common.js" charset="UTF-8"></script> <!-- ajaxRequest 공통 함수 -->
 </head>
 <body>
 
-<style>
-	/* readonly input 스타일 */
-	input[readonly] {
-	    background-color: #f2f2f2;
-	    color: #666;
-	    cursor: not-allowed;
-	}
+<!-- 공통 상단 메뉴 -->
+<header th:replace="~{fragments/header :: header('message')}"></header>
 
-	/* readonly인데 focus 갔을 때도 동일하게 */
-	input[readonly]:focus {
-	    outline: none;
-	    box-shadow: none;
-	}
-</style>
+<main class="container">
 
-<h2>메시지 관리</h2>
+	<h1 class="page-title">메시지 관리</h1>
 
-<h3>메시지 조회</h3>
-<label>메시지 코드: <input type="text" id="searchMessageCode"></label>
-<label>메시지 내용: <input type="text" id="searchMessageText"></label>
-<label>사용여부:
-    <select id="searchUseYn">
-        <option value="">전체</option>
-        <option value="Y" selected>사용</option>
-        <option value="N">미사용</option>
-    </select>
-</label>
-<button type="button" id="btnMessageSearch">조회</button>
+	<!-- 메시지 조회 조건 -->
+	<section class="card">
+		<div class="card__header">
+			<h2 class="card__title">메시지 조회</h2>
+		</div>
 
-<div id="messageResult"></div>
+		<div class="search-bar">
+			<label>메시지 코드 <input type="text" id="searchMessageCode"></label>
+			<label>메시지 내용 <input type="text" id="searchMessageText"></label>
+			<label>사용여부
+				<select id="searchUseYn">
+					<option value="">전체</option>
+					<option value="Y" selected>사용</option>
+					<option value="N">미사용</option>
+				</select>
+			</label>
+			<button type="button" class="btn btn-primary" id="btnMessageSearch">조회</button>
+		</div>
+	</section>
 
-<h3>메시지 상세</h3>
-<form id="messageForm">
+	<!-- 메시지 목록 -->
+	<section class="card">
+		<div class="card__header">
+			<h2 class="card__title">메시지 목록</h2>
+			<div class="card__actions">
+				<button type="button" class="btn btn-danger" id="btnDeleteMessages">삭제</button>
+			</div>
+		</div>
 
-	<!-- 상태값 신규/수정 -->
-	<input type="hidden" id="status" name="status" value="C">
+		<div id="messageResult">
+			<p class="empty-text">조회 버튼을 눌러주세요.</p>
+		</div>
+	</section>
 
-	<label>메시지 코드: <input type="text" id="messageCode" name="messageCode" required></label><button type="button" id="btnMessageCodeDupCheck">중복확인</button><br><br>
-	<label>메시지 내용: <input type="text" id="messageText" name="messageText" required></label><br><br>
-	<label>메시지 설명: <input type="text" id="messageDes"  name="messageDes" required></label><br><br>
-	<label>사용 여부:
-	    <select id="useYn" name="useYn" required>
-	      <option value="Y" selected>사용</option>
-	      <option value="N">미사용</option>
-	    </select>
-	</label>
-	<button type="button" id="btnMessageSave">메시지 저장</button>
-</form>
+	<!-- 메시지 상세 -->
+	<section class="card">
+		<div class="card__header">
+			<h2 class="card__title">메시지 상세</h2>
+			<div class="card__actions">
+				<button type="button" class="btn" id="btnCreateMessages">신규</button>
+			</div>
+		</div>
 
-<div id="messageSaveResult"></div>
+		<form id="messageForm">
 
-<button id="btnCreateMessages">신규</button>
-<button id="btnDeleteMessages">삭제</button>
+			<!-- 상태값 신규(C) / 수정(U) -->
+			<input type="hidden" id="status" name="status" value="C">
+
+			<div class="form-row">
+				<label for="messageCode">메시지 코드</label>
+				<input type="text" id="messageCode" name="messageCode" required>
+				<button type="button" class="btn" id="btnMessageCodeDupCheck">중복확인</button>
+			</div>
+			<div class="form-row">
+				<label for="messageText">메시지 내용</label>
+				<input type="text" id="messageText" name="messageText" required>
+			</div>
+			<div class="form-row">
+				<label for="messageDes">메시지 설명</label>
+				<input type="text" id="messageDes" name="messageDes" required>
+			</div>
+			<div class="form-row">
+				<label for="useYn">사용 여부</label>
+				<select id="useYn" name="useYn" required>
+					<option value="Y" selected>사용</option>
+					<option value="N">미사용</option>
+				</select>
+			</div>
+			<div class="form-row form-row--actions">
+				<button type="button" class="btn btn-primary" id="btnMessageSave">메시지 저장</button>
+			</div>
+		</form>
+
+		<div id="messageSaveResult" class="status-text"></div>
+	</section>
+
+</main>
 
 <script>
 
@@ -75,7 +107,8 @@
 
 	$(document).ready(async function() {
 
-	    await getMessageTexts(COMMON_MESSAGES_CODE);
+		// common.js 의 함수 이름 : getMessageText
+// 	    await getMessageText(COMMON_MESSAGES_CODE);
 
 		// 조회
 		$("#btnMessageSearch").on("click", btnMessageSearch);
@@ -95,6 +128,11 @@
 		// 행클릭
 		$("#messageResult").on("click", ".messageRow", messageRowClick);
 
+		// 체크박스 클릭은 행 클릭(상세 표시)으로 번지지 않게
+		$("#messageResult").on("click", "input[name='selectedMessages']", function(e) {
+			e.stopPropagation();
+		});
+
 		// 입력값 변경 초기화
 		$("#messageCode").on("input", function() {
 		    messageCodeCheck = null; // 입력 변경 시 체크 초기화
@@ -112,46 +150,49 @@
 	    };
 
 	    try {
-	    	const result = await ajaxRequest("/message/findMessageList", { method: "GET", data: searchDatas });
+	    	const result = await ajaxRequest("/message/findMessageList", { method: "GET", data: searchDatas, silent: silent === true });
 	    	const messages = result.data;
 
-	    	let html = "";
-	    	html += "<h3>메시지 목록</h3>";
-	    	html += "<table border='1' style='width:100%; border-collapse:collapse;'>";
-	    	html += "<thead>";
-	    	html += "  <tr>";
-	    	html += "    <th>선택</th>";
-	    	html += "    <th>메세지코드</th>";
-	    	html += "    <th>메세지명</th>";
-	    	html += "    <th>메시지설명</th>";
-	    	html += "    <th>사용여부</th>";
-	    	html += "  </tr>";
-	    	html += "</thead>";
-	    	html += "<tbody>";
+	    	if (!messages || messages.length === 0) {
+	    		$("#messageResult").html("<p class='empty-text'>조회된 메시지가 없습니다.</p>");
+	    	} else {
+		    	let html = "";
+		    	html += "<table class='data-table'>";
+		    	html += "<thead>";
+		    	html += "  <tr>";
+		    	html += "    <th class='col-check'>선택</th>";
+		    	html += "    <th style='width:140px;'>메시지코드</th>";
+		    	html += "    <th>메시지명</th>";
+		    	html += "    <th>메시지설명</th>";
+		    	html += "    <th class='col-center' style='width:90px;'>사용여부</th>";
+		    	html += "  </tr>";
+		    	html += "</thead>";
+		    	html += "<tbody>";
 
-	    	// html data를 카밀케이스로 사용하기 위해서는 - 사용해야함
-	    	messages.forEach(function(messagesData) {
-	    		html += `
-	    		      <tr class="messageRow"
-	    		          data-message-code="${messagesData.messageCode}"
-	    		          data-message-text="${messagesData.messageText}"
-	    		          data-message-des="${messagesData.messageDes}"
-	    		          data-use-yn="${messagesData.useYn}">
-	    		          <td style="text-align:center;">
-	    		              <input type="checkbox" name="selectedMessages" value="${messagesData.messageCode}">
-	    		          </td>
-	    		          <td>${messagesData.messageCode}</td>
-	    		          <td>${messagesData.messageText || ""}</td>
-	    		          <td>${messagesData.messageDes || ""}</td>
-	    		          <td>${messagesData.useYn === "Y" ? "사용" : "미사용"}</td>
-	    		      </tr>
-	    		`;
-	    	});
+		    	// html data를 카밀케이스로 사용하기 위해서는 - 사용해야함
+		    	messages.forEach(function(messagesData) {
+		    		html += `
+		    		      <tr class="messageRow"
+		    		          data-message-code="${messagesData.messageCode}"
+		    		          data-message-text="${messagesData.messageText || ""}"
+		    		          data-message-des="${messagesData.messageDes || ""}"
+		    		          data-use-yn="${messagesData.useYn}">
+		    		          <td class="col-check">
+		    		              <input type="checkbox" name="selectedMessages" value="${messagesData.messageCode}">
+		    		          </td>
+		    		          <td>${messagesData.messageCode}</td>
+		    		          <td>${messagesData.messageText || ""}</td>
+		    		          <td>${messagesData.messageDes || ""}</td>
+		    		          <td class="col-center">${messagesData.useYn === "Y" ? "사용" : "미사용"}</td>
+		    		      </tr>
+		    		`;
+		    	});
 
-	    	html += "</tbody>";
-	    	html += "</table>";
+		    	html += "</tbody>";
+		    	html += "</table>";
 
-	    	$("#messageResult").html(html);
+		    	$("#messageResult").html(html);
+	    	}
 
 	    	$("#btnMessageCodeDupCheck").hide();
 			messageCodeCheck = null;
@@ -236,7 +277,7 @@
 		}
 	}
 
-	// 행 클릭
+	// 행 클릭 → 상세에 표시 (수정 모드)
 	function messageRowClick() {
 
 		const $messageRow = $(this);
@@ -253,7 +294,6 @@
 	    const messageDes  = $messageRow.data("messageDes");
 	    const useYn       = $messageRow.data("useYn");
 
-	    // 인풋필드 초기화함수 생성필요
 	    $("#messageCode").val(messageCode); //readonly 처리
 	    $("#messageText").val(messageText);
 	    $("#messageDes").val(messageDes);
@@ -266,7 +306,7 @@
 	    messageCodeCheck = false; // false로 설정하면 저장 허용
 	}
 
-	// 신규 버튼
+	// 신규 버튼 → 상세 비우고 입력 가능 (신규 모드)
 	function btnCreateMessages() {
 
 		$("#btnMessageCodeDupCheck").show();

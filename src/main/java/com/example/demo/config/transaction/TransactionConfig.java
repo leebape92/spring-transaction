@@ -12,6 +12,7 @@ import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.transaction.PlatformTransactionManager;
 import org.springframework.transaction.TransactionDefinition;
+import org.springframework.transaction.TransactionManager;
 import org.springframework.transaction.interceptor.NameMatchTransactionAttributeSource;
 import org.springframework.transaction.interceptor.RollbackRuleAttribute;
 import org.springframework.transaction.interceptor.RuleBasedTransactionAttribute;
@@ -38,7 +39,7 @@ public class TransactionConfig {
      * 메서드 이름 패턴으로 트랜잭션 속성을 결정
      */
     @Bean
-    public TransactionInterceptor customTransactionInterceptor(PlatformTransactionManager txManager) {
+    public TransactionInterceptor customTransactionInterceptor(TransactionManager txManager) {
 
         // 읽기 전용 트랜잭션
         RuleBasedTransactionAttribute readOnlyTx = new RuleBasedTransactionAttribute();

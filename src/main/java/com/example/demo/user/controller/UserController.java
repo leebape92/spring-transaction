@@ -10,6 +10,7 @@ import org.springframework.web.bind.annotation.RestController;
 
 import com.example.demo.config.exception.ApiResponse;
 import com.example.demo.config.exception.BizException;
+import com.example.demo.message.dto.MessageDTO;
 import com.example.demo.user.dto.UserDTO;
 import com.example.demo.user.entity.UserEntity;
 import com.example.demo.user.service.UserService;
@@ -52,7 +53,6 @@ public class UserController {
 	    List<UserDTO> findUserList = userService.findUserList();   // 실패하면 여기서 예외가 밖으로 나감
 	    ApiResponse<List<UserDTO>> apiResponse = ApiResponse.success(findUserList,"CODE0009");
 	    ResponseEntity<ApiResponse<List<UserDTO>>> response = ResponseEntity.ok(apiResponse);
-	    System.out.println("response:::" + response);
 	    return response;
 	}
 	
@@ -79,5 +79,4 @@ public class UserController {
         userService.saveUser(userDTO);
         return ResponseEntity.ok().build();
     }
-	
 }

@@ -2,107 +2,93 @@
 <html xmlns:th="http://www.thymeleaf.org">
 <head>
   <meta charset="UTF-8" />
-  <title>유저 관리</title>
-  <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
-  <script src="/js/common.js" charset="UTF-8"></script> <!-- ajaxRequest 공통 함수 -->
+  <title>대시보드</title>
+  <link rel="stylesheet" href="/css/common.css" />
 </head>
 <body>
 
-  <h2>유저 목록</h2>
-  <button id="btnUserList">유저 조회 정상</button>
-  <button id="btnUserList400">유저 조회 400에러</button>
-  <button id="btnUserList500">유저 조회 500에러</button>
+<!-- 공통 상단 메뉴 -->
+<header th:replace="~{fragments/header :: header('home')}"></header>
 
-  <div id="result"></div>
+<main class="container">
 
-  <hr />
+  <h1 class="page-title">대시보드</h1>
+  <p class="page-desc">스프링 트랜잭션 · 공통 응답/메시지 처리 실습 프로젝트입니다. 이동할 메뉴를 선택하세요.</p>
 
-  <h2>유저 저장</h2>
-  <form id="userForm">
-    <label>Username: <input type="text" id="username" name="username" required></label><br><br>
-    <label>password: <input type="password" id="password" name="password"></label><br><br>
-    <button type="button" id="btnUserSave">유저 저장</button>
-  </form>
+  <!-- 메뉴 바로가기 -->
+  <div class="dash-grid">
 
-  <div id="saveResult"></div>
+    <a class="dash-card" th:href="@{/user}">
+      <div class="dash-card__icon">👤</div>
+      <h2 class="dash-card__title">유저 관리</h2>
+      <p class="dash-card__desc">유저 조회·저장과 트랜잭션 동작을 확인합니다.</p>
+      <ul class="dash-card__list">
+        <li>정상 조회 / 저장 (중복 아이디 체크)</li>
+        <li>400 에러 : BizException → GlobalExceptionHandler</li>
+        <li>500 에러 : readOnly 트랜잭션에서 INSERT</li>
+      </ul>
+      <span class="dash-card__link">바로가기 →</span>
+    </a>
 
-  <script>
-    $(document).ready(function() {
-      $("#btnUserList").on("click", btnUserList);
-      $("#btnUserList400").on("click", btnUserList400);
-      $("#btnUserList500").on("click", btnUserList500);
-      $("#btnUserSave").on("click", btnUserSave);
-    });
+    <a class="dash-card" th:href="@{/message}">
+      <div class="dash-card__icon">💬</div>
+      <h2 class="dash-card__title">메시지 관리</h2>
+      <p class="dash-card__desc">화면에 표시되는 성공·오류 문구(tb_message)를 관리합니다.</p>
+      <ul class="dash-card__list">
+        <li>메시지 조회 / 신규 / 수정 / 삭제(사용여부 N)</li>
+        <li>메시지 코드 중복 확인</li>
+        <li>성공 문구 : GlobalResponseHandler 가 코드 → 문구 변환</li>
+      </ul>
+      <span class="dash-card__link">바로가기 →</span>
+    </a>
 
-    // 유저 조회 정상
-    // silent : 저장 후 새로고침처럼 조회 성공 alert 가 필요 없을 때 true
-    //          (버튼 클릭 시에는 jQuery 가 이벤트 객체를 넘기므로 === true 로 비교)
-    async function btnUserList(silent) {
-      await searchUserList("/user/findUserList", silent === true);
-    }
+  </div>
 
-    // 유저 조회 400에러 (BizException 실습)
-    async function btnUserList400() {
-      await searchUserList("/user/findUserList400", false);
-    }
+  <!-- 처리 흐름 요약 -->
+  <section class="card">
+    <div class="card__header">
+      <h2 class="card__title">응답 처리 표준</h2>
+    </div>
 
-    // 유저 조회 500에러 (readOnly 트랜잭션 INSERT 실습)
-    async function btnUserList500() {
-      await searchUserList("/user/findUserList500", false);
-    }
+    <table class="data-table">
+      <thead>
+        <tr>
+          <th style="width:160px;">상황</th>
+          <th>서버</th>
+          <th style="width:110px;" class="col-center">HTTP</th>
+          <th>화면</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>성공 (알림)</td>
+          <td>ApiResponse.success(data, "코드") → GlobalResponseHandler</td>
+          <td class="col-center">200</td>
+          <td>서버 문구 alert</td>
+        </tr>
+        <tr>
+          <td>성공 (알림 없음)</td>
+          <td>ApiResponse.success(data)</td>
+          <td class="col-center">200</td>
+          <td>alert 없음</td>
+        </tr>
+        <tr>
+          <td>비즈니스 오류</td>
+          <td>throw new BizException("코드") → handleBizException</td>
+          <td class="col-center">400</td>
+          <td>서버 문구 alert</td>
+        </tr>
+        <tr>
+          <td>예상 못한 오류</td>
+          <td>예외 그대로 발생 → handleException</td>
+          <td class="col-center">500</td>
+          <td>공통 오류 문구 alert</td>
+        </tr>
+      </tbody>
+    </table>
+  </section>
 
-    // 유저 조회 공통 : 호출 URL 만 다르고 화면 처리는 동일
-    async function searchUserList(url, silent) {
-      $("#result").html("⏳ 유저 목록 조회 중...");
-
-      try {
-        const result = await ajaxRequest(url, { method: "POST", silent: silent });
-        const userList = result.data;   // 실제 목록
-
-        let html = "<h4>유저 목록</h4><ul>";
-        userList.forEach(function(user) {
-          html += "<li>" + user.username + "</li>";
-        });
-        html += "</ul>";
-        $("#result").html(html);
-
-      } catch (err) {
-        // 실패 문구는 ajaxRequest 에서 이미 alert
-        console.error(err);
-        $("#result").html("❌ 조회 실패");
-      }
-    }
-
-    // 저장
-    async function btnUserSave() {
-      const userData = {
-        username: $("#username").val(),
-        password: $("#password").val()
-      };
-
-      // 서버 요청 전 입력 체크
-      if (!userData.username) {
-        alert("Username을 입력하세요.");
-        return;
-      }
-
-      $("#saveResult").html("💾 저장 중...");
-
-      try {
-        // 성공 문구는 서버 메시지로 자동 alert
-        await ajaxRequest("/user/saveUser", { method: "POST", data: userData });
-
-        $("#saveResult").html("✅ 저장 성공!");
-        $("#userForm")[0].reset();   // 폼 초기화
-        await btnUserList(true);     // 저장 후 목록 새로고침 (조회 alert 생략)
-
-      } catch (err) {
-        // 실패 문구는 ajaxRequest 에서 이미 alert
-        console.error(err);
-        $("#saveResult").html("❌ 저장 실패");
-      }
-    }
-  </script>
+</main>
 
 </body>
 </html>

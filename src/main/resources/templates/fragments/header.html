@@ -1,0 +1,22 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<body>
+
+<!--
+	공통 상단 메뉴
+	사용 : <header th:replace="~{fragments/header :: header('user')}"></header>
+	active : 현재 화면 메뉴 강조 ('home' = 대시보드, 'user' = 유저 관리, 'message' = 메시지 관리)
+-->
+<header th:fragment="header(active)" class="app-header">
+	<div class="app-header__inner">
+		<a class="app-logo" th:href="@{/}">Spring Transaction</a>
+		<nav class="app-nav">
+			<a th:href="@{/}"        th:classappend="${active == 'home'} ? 'active'">대시보드</a>
+			<a th:href="@{/user}"    th:classappend="${active == 'user'} ? 'active'">유저 관리</a>
+			<a th:href="@{/message}" th:classappend="${active == 'message'} ? 'active'">메시지 관리</a>
+		</nav>
+	</div>
+</header>
+
+</body>
+</html>

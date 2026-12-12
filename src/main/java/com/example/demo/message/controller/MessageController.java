@@ -45,7 +45,7 @@ public class MessageController {
 	@PostMapping("/saveMessage")
 	public ResponseEntity<ApiResponse<MessageDTO>> saveMessage(@RequestBody MessageDTO messageDTO) {
 	    MessageDTO saved = messageService.saveMessage(messageDTO);
-	    ApiResponse<MessageDTO> apiResponse = ApiResponse.success(saved, "CODE0005");   // 정상적으로 저장 하였습니다.
+	    ApiResponse<MessageDTO> apiResponse = ApiResponse.success(saved, "CODE0005");   // CODE0005:정상적으로 저장 하였습니다.
 	    ResponseEntity<ApiResponse<MessageDTO>> response = ResponseEntity.ok(apiResponse);
 	    return response;
 	}

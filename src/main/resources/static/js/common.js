@@ -48,7 +48,7 @@ async function ajaxRequest(url, { method, data = null, silent = false } = {}) {
 
 	try {
 		const response = await fetch(callUrl, options);
-
+		
 		// 응답 바디 읽기 (비어 있거나 JSON 이 아닐 수 있음)
 		const text = await response.text();
 		if (text) {
@@ -80,8 +80,8 @@ async function ajaxRequest(url, { method, data = null, silent = false } = {}) {
 
 
 // 화면에서 사용할 메시지 미리 조회 (서버 요청 전 입력 체크용)
-// 사용 : await getMessageTexts(["CODE0001", ...]);
-async function getMessageTexts(messageCodes) {
+// 사용 : await getMessageText(["CODE0001", ...]);
+async function getMessageText(messageCodes) {
 	try {
 		const result = await ajaxRequest("/message/getMessageText", {
 			method: "GET",
