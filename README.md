@@ -264,23 +264,6 @@ public ResponseEntity<ApiResponse<List<UserDTO>>> findUserList() {
 
 <br>
 
-## 남은 작업
-
-현재 코드 기준으로 정리가 필요한 부분입니다.
-
-- [ ] `UserController.saveUser` 를 `ApiResponse.success(null, "CODE0005")` 로 변경 (지금은 바디 없이 200 → 저장 성공 alert 없음)
-- [ ] 유저 아이디 **중복 확인** API / 버튼 추가 (메시지 중복 확인과 같은 구조)
-- [ ] `MessageService.saveMessage` 의 `BizException("잘못된 상태 코드입니다.")` → 메시지 코드로 변경
-- [ ] `TEST0001`(유저 0건), `TEST0004`(삭제 대상 없음) 를 `tb_message` 에 등록하거나 정식 코드로 변경
-- [ ] `message.html` 의 `getMessageText(COMMON_MESSAGES_CODE)` 호출 주석 해제 (지금은 `getMsg` 기본 문구로 동작)
-- [ ] `UserDTO.fromUserEntity` 에서 `password` 제외 (조회 응답에 비밀번호 노출)
-- [ ] `tb_message.messageCode` unique 제약 추가
-- [ ] 디버깅용 `System.out.println` 정리 → `log` 사용
-- [ ] `InitDataRunner` 의 CODE0002 문구 끝 마침표 중복(`..`) 수정
-- [ ] (학습용 한계) 비밀번호 평문 저장 — 실제 서비스라면 암호화 필요
-
-<br>
-
 ## 상세 문서
 
 | 문서 | 내용 |
